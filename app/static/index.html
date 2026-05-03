@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>B站教程视频转 Agent Runbook 本地工具</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="siteHeader">
+      <div class="headerInner">
+        <div class="brandBlock">
+          <div class="brandMark">A</div>
+          <div>
+            <div class="brandName">B站教程视频转 Agent Runbook</div>
+            <div class="brandTag">Local AI Tool</div>
+          </div>
+        </div>
+        <div class="headerMeta">
+          <span id="configBadge" class="statusPill">配置未检查</span>
+          <span id="headerModel" class="headerChip">模型名称：检查中</span>
+          <span class="headerChip">本地运行：127.0.0.1</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="heroSection container">
+        <div class="heroCopy">
+          <div class="eyebrow">本地运行 · 新手友好 · Agent Ready</div>
+          <h1>把 B 站教程视频，变成 Agent 可执行 Runbook</h1>
+          <p class="heroLead">
+            输入一个教程链接，本地工具会自动提取视频内容、整理执行步骤，并生成可复制给 Codex 或 Hermes Agent 的提示词。
+          </p>
+          <div class="heroTags">
+            <span>本地运行</span>
+            <span>中文界面</span>
+            <span>新手友好</span>
+            <span>结果可复制</span>
+          </div>
+          <div class="heroActions">
+            <button id="heroConfigBtn" type="button" class="button buttonPrimary">开始配置</button>
+            <button id="heroFlowBtn" type="button" class="button buttonGhost">查看使用流程</button>
+          </div>
+        </div>
+        <div class="heroBento" aria-label="流程预览">
+          <article class="bentoCard bentoLarge">
+            <span class="bentoIcon">1</span>
+            <h3>粘贴视频链接</h3>
+            <p>自动识别 BV 号和分 P，主流程不再要求手动填参数。</p>
+          </article>
+          <article class="bentoCard">
+            <span class="bentoIcon">2</span>
+            <h3>自动处理视频</h3>
+            <p>下载、压缩，并保留音频给模型理解。</p>
+          </article>
+          <article class="bentoCard">
+            <span class="bentoIcon">3</span>
+            <h3>生成 Runbook</h3>
+            <p>把讲解、画面、命令整理成新手可读步骤。</p>
+          </article>
+          <article class="bentoCard bentoWide">
+            <span class="bentoIcon">4</span>
+            <h3>复制给 Agent</h3>
+            <p>一键复制 Codex Prompt 或 Hermes Agent Runbook。</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="workflow" class="onboarding container" aria-label="三步使用流程">
+        <div id="stepConfig" class="flowStep active">
+          <span class="flowDot">1</span>
+          <div>
+            <h2>保存 API Key</h2>
+            <p>密钥只保存在本机配置，不会完整显示在页面或日志里。</p>
+          </div>
+        </div>
+        <div id="stepInput" class="flowStep">
+          <span class="flowDot">2</span>
+          <div>
+            <h2>输入视频链接</h2>
+            <p>粘贴 B 站教程链接，系统自动识别第几 P。</p>
+          </div>
+        </div>
+        <div id="stepResult" class="flowStep">
+          <span class="flowDot">3</span>
+          <div>
+            <h2>复制执行结果</h2>
+            <p>查看富文本结果，复制或下载 Markdown 给 Agent 使用。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace container">
+        <aside class="workspaceSide">
+          <section id="configCard" class="card configCard">
+            <div class="cardHeader">
+              <div>
+                <h2>初始化配置</h2>
+                <p>普通用户只需要填写 API Key。模型名称和接口地址已有默认值，不懂可以不用改。</p>
+              </div>
+              <span id="maskedKey" class="subtleText">未保存 API Key</span>
+            </div>
+
+            <label class="toggleLine">
+              <input id="sameKeyToggle" type="checkbox" />
+              <span>两个 Key 使用同一个值</span>
+            </label>
+
+            <label class="field">
+              <span>Files API Key</span>
+              <input id="filesApiKey" type="password" autocomplete="off" placeholder="用于上传视频文件到火山方舟 Files API" />
+              <small>用于上传视频文件到火山方舟 Files API。</small>
+            </label>
+            <label class="field">
+              <span>模型 API Key</span>
+              <input id="modelApiKey" type="password" autocomplete="off" placeholder="用于调用 Doubao Seed 多模态模型解析视频" />
+              <small>用于调用 Doubao Seed 多模态模型解析视频。测试期可能和 Files API Key 不同。</small>
+            </label>
+
+            <details class="advancedBlock">
+              <summary>高级设置</summary>
+              <div class="advancedGrid">
+                <label class="field">
+                  <span>模型名称</span>
+                  <input id="modelName" value="ep-20260430145051-bnhk8" />
+                </label>
+                <label class="field">
+                  <span>接口地址（Base URL）</span>
+                  <input id="baseUrl" value="https://ark.cn-beijing.volces.com/api/v3" />
+                </label>
+                <label class="field">
+                  <span>最大解析时长（可选）</span>
+                  <input id="defaultMaxDuration" type="number" min="1" placeholder="留空表示解析整段视频" />
+                  <small>留空 = 解析整段视频；填数字 = 最多解析前 N 秒。</small>
+                </label>
+                <label class="field">
+                  <span>默认清晰度</span>
+                  <select id="defaultResolution">
+                    <option value="720p">720p</option>
+                    <option value="480p">480p</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>文件处理最长等待时间（秒）</span>
+                  <input id="fileWaitTimeout" type="number" min="30" value="600" />
+                </label>
+              </div>
+            </details>
+
+            <div class="buttonRow">
+              <button id="saveConfigBtn" type="button" class="button buttonPrimary">保存配置</button>
+              <button id="testConfigBtn" type="button" class="button buttonSecondary">测试连接</button>
+            </div>
+            <div id="configMessage" class="inlineMessage" role="status"></div>
+          </section>
+
+          <section class="card videoCard">
+            <div class="cardHeader">
+              <div>
+                <h2>视频解析</h2>
+                <p>主流程只需要链接和解析模式，分 P 会从 URL 自动识别。</p>
+              </div>
+            </div>
+
+            <label class="field">
+              <span>B站视频链接</span>
+              <input id="videoUrl" placeholder="请粘贴 B 站教程视频链接，例如 https://www.bilibili.com/video/BVxxxx?p=3" />
+              <small id="videoUrlHint">等待输入视频链接。</small>
+            </label>
+
+            <div id="linkFacts" class="linkFacts">
+              <div><span>BV 号</span><strong id="detectedBv">未识别</strong></div>
+              <div><span>分 P</span><strong id="detectedPart">默认第 1 P</strong></div>
+              <div><span>解析范围</span><strong id="detectedDuration">整段视频</strong></div>
+            </div>
+
+            <div class="field">
+              <span>解析模式</span>
+              <div class="segmented" role="tablist" aria-label="解析模式">
+                <button type="button" class="segment active" data-mode="file_api">
+                  <strong>完整解析</strong>
+                  <small>下载、压缩、上传并调用模型</small>
+                </button>
+                <button type="button" class="segment" data-mode="local_only">
+                  <strong>仅本地预处理</strong>
+                  <small>只下载和压缩，不调用模型</small>
+                </button>
+              </div>
+            </div>
+
+            <button id="startBtn" type="button" class="button buttonPrimary buttonWide">开始解析</button>
+            <div id="errorBox" class="errorBox hidden"></div>
+          </section>
+
+          <section class="card tipCard">
+            <h2>使用提示</h2>
+            <ul>
+              <li>默认解析整段视频；如视频过长，可在高级设置中填写最大解析时长。</li>
+              <li>不会绕过会员、付费、私密或 DRM 限制，只处理你有权测试的视频。</li>
+              <li>如果 Files API 和模型还在灰度期，两个 Key 可以分别填写；正式上线后通常可填同一个。</li>
+            </ul>
+          </section>
+        </aside>
+
+        <div class="workspaceMain">
+          <section class="card progressCard">
+            <div class="cardHeader compactHeader">
+              <div>
+                <h2>解析进度</h2>
+                <p id="jobIdLabel">暂无任务</p>
+              </div>
+              <span id="jobStatusPill" class="statusPill neutral">未开始</span>
+            </div>
+            <div class="progressTrack" aria-label="总进度">
+              <div id="progressBar" class="progressBar"></div>
+            </div>
+            <div class="progressSummary">
+              <div>
+                <strong id="currentStep">等待开始</strong>
+                <span id="currentMessage">请先保存配置并输入视频链接。</span>
+              </div>
+              <span id="progressText">0%</span>
+            </div>
+            <ol id="timeline" class="timeline"></ol>
+          </section>
+
+          <section class="card logCard">
+            <div class="cardHeader compactHeader">
+              <div>
+                <h2>实时日志</h2>
+                <p>显示任务进度和关键错误，密钥会保持脱敏。</p>
+              </div>
+              <div class="toolbar">
+                <button id="copyLogBtn" type="button" class="button buttonSecondary buttonSmall">复制日志</button>
+                <button id="clearLogBtn" type="button" class="button buttonGhost buttonSmall">清空显示</button>
+              </div>
+            </div>
+            <pre id="logBox" class="logBox">等待任务开始后显示实时日志。</pre>
+          </section>
+
+          <section class="card results">
+            <div class="resultTop">
+              <div>
+                <h2>解析结果</h2>
+                <p>默认以富文本方式阅读，也可以切换查看 Markdown 源码。</p>
+              </div>
+              <div class="resultActions">
+                <button id="copyBtn" type="button" class="button buttonSecondary buttonSmall">复制当前内容</button>
+                <button id="downloadBtn" type="button" class="button buttonSecondary buttonSmall">下载 Markdown</button>
+                <button id="viewToggleBtn" type="button" class="button buttonGhost buttonSmall">查看 Markdown 源码</button>
+              </div>
+            </div>
+            <div class="tabs" role="tablist" aria-label="解析结果标签">
+              <button type="button" class="tab active" data-tab="runbook">Runbook</button>
+              <button type="button" class="tab" data-tab="codex_prompt">Codex Prompt</button>
+              <button type="button" class="tab" data-tab="hermes_runbook">Hermes Agent Runbook</button>
+              <button type="button" class="tab" data-tab="model_raw_response">原始模型输出</button>
+              <button type="button" class="tab" data-tab="error_report">错误报告</button>
+            </div>
+            <div id="resultHint" class="resultHint"></div>
+            <article id="previewBox" class="markdownDoc"></article>
+            <pre id="sourceBox" class="sourceBox hidden"></pre>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="siteFooter container">
+      <p>本工具仅在本机运行，不提供云端服务。视频文件和解析结果保存在本地 outputs/jobs/，可按需手动清理。</p>
+    </footer>
+
+    <div id="toastHost" class="toastHost" aria-live="polite"></div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
